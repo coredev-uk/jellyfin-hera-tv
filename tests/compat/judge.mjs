@@ -99,7 +99,7 @@ export const judgeConsole = (entries, spec, snapshot) => {
   for (const { type, text, url } of entries) {
     if (type !== "error" && type !== "warning") continue;
     if (!isHeraScript(url)) continue;
-    if (type === "warning" && snapshot?.boot === "untested" && /^\[Hera TV\] Jellyfin \S+ /.test(text)) continue;
+    if (type === "warning" && snapshot?.boot === "untested" && /^\[Hera TV(?::\w+)?\] Jellyfin \S+ is newer /.test(text)) continue;
     failures.push(`Hera logged a console ${type === "warning" ? "warning" : "error"} on ${spec.name}: ${text.split("\n")[0].slice(0, 300)}`);
   }
   return failures;

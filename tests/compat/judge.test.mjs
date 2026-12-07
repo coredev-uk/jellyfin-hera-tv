@@ -98,7 +98,7 @@ test("console errors and warnings from Hera's scripts fail; Jellyfin's and Hera'
 });
 
 test("the untested-Jellyfin warning is not a failure on an untested Jellyfin only", () => {
-  const entry = [{ type: "warning", text: "[Hera TV] Jellyfin 12.5.0 is newer than the releases this build was tested on (12.4)", url: "http://h/HeraTV/hera-bundle.js" }];
+  const entry = [{ type: "warning", text: "[Hera TV:core] Jellyfin 12.5.0 is newer than the releases this build was tested on (12.4)", url: "http://h/HeraTV/hera-bundle.js" }];
   assert.deepEqual(judgeConsole(entry, { name: "home" }, healthy({ boot: "untested" })), []);
   assert.equal(judgeConsole(entry, { name: "home" }, healthy()).length, 1);
 });

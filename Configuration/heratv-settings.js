@@ -1023,7 +1023,7 @@ export default function (view) {
         ]),
         compat.supported
           ? null
-          : el("p", { class: "hera-set-status hera-cfg-verdict is-error", role: "status" }, [
+          : el("p", { class: "hera-set-status hera-cfg-verdict hera-cfg-untested is-error", role: "status" }, [
               icon("warning"),
               el("span", { text: `Hera TV hasn't been tested with Jellyfin ${compat.jellyfin}. It keeps running, and any part that no longer fits Jellyfin's web client switches itself off and is listed below, but pages may look or behave differently until a release for this version is out.` }),
             ]),
