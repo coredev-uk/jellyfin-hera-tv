@@ -12,10 +12,15 @@
   rebaseWhen: "conflicted",
   prHourlyLimit: 4,
   prConcurrentLimit: 10,
-  dependencyDashboardTitle: "📦 Renovate Dashboard",
+  dependencyDashboard: {
+    title: "📦 Renovate Dashboard",
+  },
   // The project file's NuGet packages, the workflow actions, and the npm packages of the compat run
   // (tests/compat: Playwright) and of the lint (package.json: ESLint)
   enabledManagers: ["nuget", "github-actions", "npm"],
+  // The default ignorePaths skip every **/tests/** folder, which would leave tests/compat (and its
+  // Playwright) out of the above.
+  ignorePaths: ["**/node_modules/**"],
   packageRules: [
     {
       description: "Let minor and patch releases settle before proposing them",

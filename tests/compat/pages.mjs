@@ -130,8 +130,12 @@ const remoteOnHome = {
 
 // ---------- the passes ------------------------------------------------------------------------------
 
-/** Desktop layout, signed in as the administrator. The player is last: the film keeps playing while the server is checked. */
-export const desktopPages = (data) => {
+/**
+ * Desktop layout, signed in as the administrator. The player is last: the film keeps playing while the server is checked.
+ * On a Jellyfin this build was not tested on, the settings page says so in an error-styled notice
+ * (`.hera-cfg-untested`); the run already warns about that, so there it is not a failure.
+ */
+export const desktopPages = (data, { untested = false } = {}) => {
   const film = data.films[0];
   return [
     { name: "home", hash: "#/home", view: "indexPage", modules: HOME_MODULES, dom: [".hera-hero"], interactions: [openSearch, openControlCenter] },
@@ -167,7 +171,7 @@ export const desktopPages = (data) => {
       name: "plugin-settings",
       hash: "#/configurationpage?name=HeraTV",
       view: "HeraTvSettingsPage",
-      dom: ["#heraCfg", { notText: ["#heraCfg", "Loading settings"] }, { none: "#heraCfg .is-error" }],
+      dom: ["#heraCfg", { notText: ["#heraCfg", "Loading settings"] }, { none: untested ? "#heraCfg .is-error:not(.hera-cfg-untested)" : "#heraCfg .is-error" }],
     },
     {
       name: "plugin-statistics",

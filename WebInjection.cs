@@ -138,7 +138,7 @@ public sealed class WebInjection(ILogger<WebInjection> logger, ServerHealth heal
                 logger.LogWarning(ex, "Hera TV couldn't prepare its web assets ahead of the first request");
             }
         });
-        app.Use(InvokeAsync);
+        app.Use(Invoke);
         next(app);
     };
 
@@ -151,16 +151,20 @@ public sealed class WebInjection(ILogger<WebInjection> logger, ServerHealth heal
                 || value.EndsWith("/web", StringComparison.OrdinalIgnoreCase));
     }
 
-    private async Task InvokeAsync(HttpContext context, Func<Task> next)
-    {
-        if (!HttpMethods.IsGet(context.Request.Method)
-            || !IsIndex(context.Request.Path)
-            || Plugin.Instance?.Configuration.Enabled != true)
-        {
-            await next().ConfigureAwait(false);
-            return;
-        }
+    /// <summary>
+    /// Anything but a GET of the web client's page goes on as it came, without an async frame of
+    /// this plugin's in between: an exception from Jellyfin's own handling of it then carries no
+    /// Hera TV frame in its stack, so the server log doesn't name Hera TV for a request it never touched.
+    /// </summary>
+    private Task Invoke(HttpContext context, Func<Task> next)
+        => HttpMethods.IsGet(context.Request.Method)
+            && IsIndex(context.Request.Path)
+            && Plugin.Instance?.Configuration.Enabled == true
+                ? RewriteAsync(context, next)
+                : next();
 
+    private async Task RewriteAsync(HttpContext context, Func<Task> next)
+    {
         // What the client can take and what it already holds are answered for the rewritten page,
         // below, not for the file Jellyfin serves.
         var coding = WebAssets.ChooseEncoding(context.Request);

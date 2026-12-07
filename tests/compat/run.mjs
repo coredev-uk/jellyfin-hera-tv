@@ -320,7 +320,7 @@ const test = async ({ base, session, viewer, serverId, data, seerr, container })
 
     // The desktop layout. The film is started on the last page and keeps playing under the server checks.
     const desktop = await openContext(browser, { base, viewport: { width: 1440, height: 810 }, credentials, deviceId: DEVICE.id });
-    await runPass(desktop, desktopPages(data), {
+    await runPass(desktop, desktopPages(data, { untested: !summary.jellyfin?.startsWith(`${testedTag()}.`) }), {
       judge: createJudge(),
       hooks: {
         whilePlaying: async (page) => {
