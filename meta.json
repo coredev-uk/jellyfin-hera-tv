@@ -1,14 +1,14 @@
 {
   "category": "General",
-  "changelog": "- Headless Chromium (HeadlessChrome/<n>) is recognised by its engine version, so an old one gets the build for older browsers.",
+  "changelog": "- An error in Jellyfin's own handling of a request (an image, an API call) is no longer logged with Hera TV in its stack, so the server log stops pointing at Hera TV for requests it never touched.",
   "description": "Apple TV-style theme, home hero and season shelves for the web client.",
   "guid": "9718b214-55d6-4828-84c8-677f2a4a131b",
   "name": "Hera TV",
   "overview": "The Apple TV app's look for Jellyfin's web client",
   "owner": "coredev-uk",
   "targetAbi": "12.4.0.0",
-  "timestamp": "2026-11-28T22:00:00.0000000Z",
-  "version": "1.15.1.0",
+  "timestamp": "2026-12-07T22:45:00.0000000Z",
+  "version": "1.15.2.0",
   "status": "Active",
   "autoUpdate": false,
   "assemblies": ["Jellyfin.Plugin.HeraTv.dll"]
