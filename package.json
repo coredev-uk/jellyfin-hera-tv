@@ -11,8 +11,8 @@
     "test": "node --test \"tests/**/*.test.mjs\""
   },
   "devDependencies": {
-    "@babel/core": "8.1.4",
-    "@babel/preset-env": "8.1.4",
+    "@babel/core": "8.1.5",
+    "@babel/preset-env": "8.1.5",
     "acorn": "8.19.0",
     "acorn-walk": "8.3.5",
     "core-js": "3.51.0",
