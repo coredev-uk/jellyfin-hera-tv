@@ -193,7 +193,7 @@ jobs:
           persist-credentials: false
 
       - name: Download plugin
-        uses: https://data.forgejo.org/forgejo/download-artifact@d8d0a99033603453ad2255e58720b460a0555e1e # v4
+        uses: https://data.forgejo.org/forgejo/download-artifact@769f970437aa3291b13f35dc23fc87967d7fb19f # v7
         with:
           name: plugin
           path: out
@@ -381,14 +381,14 @@ jobs:
     steps:
       - name: Download results of this build
         continue-on-error: true
-        uses: https://data.forgejo.org/forgejo/download-artifact@d8d0a99033603453ad2255e58720b460a0555e1e # v4
+        uses: https://data.forgejo.org/forgejo/download-artifact@769f970437aa3291b13f35dc23fc87967d7fb19f # v7
         with:
           name: compat-${{ matrix.tag }}
           path: results/built
 
       - name: Download results of the rebuilt one
         continue-on-error: true
-        uses: https://data.forgejo.org/forgejo/download-artifact@d8d0a99033603453ad2255e58720b460a0555e1e # v4
+        uses: https://data.forgejo.org/forgejo/download-artifact@769f970437aa3291b13f35dc23fc87967d7fb19f # v7
         with:
           name: compat-${{ matrix.tag }}-rebuilt
           path: results/rebuilt
@@ -489,7 +489,7 @@ jobs:
 
       - name: Download plugin
         if: ${{ steps.version.outputs.released == 'false' }}
-        uses: https://data.forgejo.org/forgejo/download-artifact@d8d0a99033603453ad2255e58720b460a0555e1e # v4
+        uses: https://data.forgejo.org/forgejo/download-artifact@769f970437aa3291b13f35dc23fc87967d7fb19f # v7
         with:
           name: plugin
           path: out
