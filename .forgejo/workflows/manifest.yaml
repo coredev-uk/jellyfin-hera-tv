@@ -1,0 +1,30 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+# Regenerates the plugin repository's manifest.json from the releases there are and pushes it to the
+# `manifest` branch, without releasing anything: for a release that was edited or removed by hand, or
+# a manifest that came out wrong. ci.yaml does the same, after a release, on its own.
+name: manifest
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: manifest
+  cancel-in-progress: false
+
+jobs:
+  manifest:
+    name: Manifest
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TOKEN: ${{ forgejo.token }}
+      API: ${{ forgejo.server_url }}/api/v1/repos/${{ forgejo.repository }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Publish manifest
+        run: .forgejo/scripts/publish-manifest.sh

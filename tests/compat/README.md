@@ -98,11 +98,12 @@ is not exercised, since the form is Jellyfin's markup and the run would then dep
 `tests/lint` have tests that need no browser or server: `npm test` at the repository root. A verdict
 that cannot fail is no check, so each of them is tried against a broken input.
 
-## In GitHub Actions
+## In Forgejo Actions
 
-`.github/workflows/compat.yaml` builds the plugin as the release does (`dotnet build -c Release`),
+`.forgejo/workflows/ci.yaml` builds the plugin as the release does (`dotnet build -c Release`),
 then runs this on every pull request, every push to main, on demand (`workflow_dispatch` takes a
-`jellyfin_tag`) and nightly. `release.yaml` waits for the run on main and publishes only if it passed.
+`jellyfin_tag`) and nightly. On main, the release job zips that same build and publishes it only if
+every run passed.
 
 - Pull requests, pushes and manual runs test one tag: the release the plugin is built for, or the
   one asked for.

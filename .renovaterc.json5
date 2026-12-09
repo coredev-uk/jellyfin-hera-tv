@@ -7,7 +7,7 @@
     "helpers:pinGitHubActionDigests",
   ],
   // A merge here reaches the server only as a release: a meta.json version bump that
-  // release.yaml publishes to the plugin repository. Nothing Renovate merges ships on its own.
+  // ci.yaml publishes to the plugin repository. Nothing Renovate merges ships on its own.
   automerge: false,
   rebaseWhen: "conflicted",
   prHourlyLimit: 4,

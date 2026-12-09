@@ -3,8 +3,8 @@
 #
 #   manifest.sh <releases.json>
 #
-# <releases.json> is GitHub's list-releases output (`gh api --paginate repos/<repo>/releases`, one or
-# more concatenated arrays). Every published v* release that carries a hera-tv_<version>.zip becomes
+# <releases.json> is the forge's list-releases output (Forgejo's `GET /repos/<repo>/releases`, one or
+# more concatenated pages; GitHub's has the same fields). Every published v* release that carries a hera-tv_<version>.zip becomes
 # a version, newest first. Package fields come from meta.json at the repo root, so the catalogue entry
 # is the one the current source describes. The checksum (MD5, as Jellyfin verifies it) and targetAbi
 # are read from the zip itself, so they can't drift from what is served.
@@ -33,12 +33,12 @@ while IFS=$'\t' read -r tag name url; do
   checksum=$(md5sum "$zip" | cut -d' ' -f1)
   abi=$(unzip -p "$zip" meta.json | jq -r .targetAbi)
   # Jellyfin renders a version's changelog as Markdown in Revision History; the notes themselves
-  # live on the GitHub release, formatted there, so the catalogue links to them.
+  # live on the release, formatted there, so the catalogue links to them.
   jq --arg tag "$tag" --arg sum "$checksum" --arg abi "$abi" --slurpfile all "$work/releases.json" '
     ($all[0][] | select(.tag == $tag)) as $r
     | . + [{
         version: ($tag | ltrimstr("v")),
-        changelog: "[What'\''s new in \($tag | ltrimstr("v")), on GitHub](\($r.page))",
+        changelog: "[Release notes for \($tag | ltrimstr("v"))](\($r.page))",
         targetAbi: $abi,
         sourceUrl: $r.url,
         checksum: $sum,
@@ -47,7 +47,9 @@ while IFS=$'\t' read -r tag name url; do
   mv "$work/next.json" "$work/versions.json"
 done < <(jq -r '.[] | [.tag, .name, .url] | @tsv' "$work/releases.json")
 
-# imageUrl is the catalogue's artwork; Jellyfin saves it beside the plugin when it installs one.
+# imageUrl is the catalogue's artwork; Jellyfin saves it beside the plugin when it installs one, and the
+# dashboard's browser loads it. It stays on raw.githubusercontent.com (the GitHub mirror of main): a
+# browser asking git.coredev.uk gets Anubis's challenge page, not the picture.
 jq --slurpfile versions "$work/versions.json" '[{
     guid, name, description, overview, owner, category,
     imageUrl: "https://raw.githubusercontent.com/coredev-uk/jellyfin-hera-tv/main/assets/plugin-banner.png",

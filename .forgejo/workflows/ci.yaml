@@ -1,0 +1,532 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+# Checks, builds, tests and releases Hera TV, in one workflow so that what a release ships is
+# exactly what passed:
+#
+#   check -> plugin -> test (one job per Jellyfin tag) -> gate -> release
+#
+# `check` runs the scripts' checks and chooses the Jellyfin tags. The web client loads the scripts as
+# they are, so a syntax error would break every page; and what a Jellyfin update can break quietly is
+# checked there before it can: names that do not exist, selectors for Jellyfin's markup written
+# outside the JF map, a stylesheet or module the server does not know of, and a Jellyfin version or
+# Sqlite that the places naming them disagree on. `plugin` builds the plugin once (TreatWarningsAsErrors
+# in the project file makes a warning fail the build too) and hands it on as an artifact. `test` runs
+# that plugin inside a real Jellyfin and drives its web client with Chromium (tests/compat). It fails
+# when the plugin did not load or logged an error, when any Hera endpoint answers with a 5xx or the
+# wrong status, when a scheduled task fails, when Jellyfin does not stay up with a film playing, and
+# when any page, in the desktop, TV or signed-out layout, shows that Hera is not working:
+# window.HeraTV missing, safe mode, a module idle, partial, degraded or disabled, a console error from
+# the bundle, or nothing of Hera's drawn there.
+#
+# Pull requests and main test the Jellyfin release the plugin is built for (the Jellyfin.Controller
+# version in the project file). The nightly run adds Jellyfin's `latest` and `unstable` images, in two
+# forms: this build, as released, and a build recompiled against the newest Jellyfin.Controller on
+# NuGet (stable for `latest`, prerelease for `unstable`), so a Jellyfin member that was removed is a
+# compile error found the night it is published rather than a MissingMethodException on a server.
+# One issue per tag collects both, so a Jellyfin release that changes the web client or the server
+# API is known about before the server is updated.
+#
+# Publishing Hera through a Jellyfin plugin repository: add
+#   https://git.coredev.uk/coredev/jellyfin-hera-tv/raw/branch/manifest/manifest.json
+# under Dashboard > Plugins > Repositories and Jellyfin installs and updates the plugin from it. The
+# manifest branch is mirrored to GitHub within seconds, so the address existing installs were given,
+#   https://raw.githubusercontent.com/coredev-uk/jellyfin-hera-tv/manifest/manifest.json
+# keeps working for as long as this workflow keeps that branch up to date.
+#
+# `release` runs on a push to main once `gate` has passed, so a release is published only after the
+# plugin has loaded in a real Jellyfin, answered every endpoint and drawn every kind of page without a
+# module standing aside, and it zips the very plugin that was tested. (Forgejo has no workflow_run, and
+# a `needs:` reaches only jobs of its own workflow, which is why all of this is one workflow.) A
+# meta.json version with no v<version> tag yet is zipped with meta.json as hera-tv_<version>.zip,
+# released on git.coredev.uk with it, and manifest.json is regenerated from every release onto the
+# orphan `manifest` branch (.forgejo/scripts/publish-manifest.sh). A version already released is left
+# alone. manifest.yaml regenerates the manifest by hand.
+#
+# The jobs that start Jellyfin run on the `docker` runner, whose Docker daemon is a sidecar; the rest
+# need no Docker and run on `ubuntu-latest`. The runners take three jobs at a time for the whole
+# organisation, so the Jellyfin tags run one at a time.
+name: ci
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      jellyfin_tag:
+        description: Jellyfin image tag to test (default is the release the plugin is built for)
+        type: string
+        required: false
+  schedule:
+    - cron: 0 4 * * *
+
+# A newer push to a pull request replaces its run; a run on main is never cancelled, so no commit
+# goes unchecked or unreleased.
+concurrency:
+  group: ${{ forgejo.workflow }}-${{ forgejo.event.pull_request.number || forgejo.sha }}-${{ forgejo.event_name }}
+  cancel-in-progress: ${{ forgejo.event_name == 'pull_request' }}
+
+# The runner image has no ICU, which dotnet needs to start unless told to do without; a build
+# compiles and embeds files and does nothing culture-specific.
+env:
+  DOTNET_SYSTEM_GLOBALIZATION_INVARIANT: "1"
+
+jobs:
+  check:
+    name: Check scripts
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      tags: ${{ steps.choose.outputs.tags }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Syntax
+        run: for file in web/*.js Configuration/*.js; do node --check "$file"; done
+
+      - name: Install
+        run: npm ci
+
+      # no-undef and no-unused-vars on the scripts, and a failure for a Jellyfin class or id in a selector
+      # outside the JF map (tests/lint/jellyfin-selectors.mjs).
+      - name: Lint
+        run: npm run lint
+
+      # The checks' own tests: a verdict that cannot fail is no check.
+      - name: Tests
+        run: npm test
+
+      # WebAssets.cs's manifest against web/*.js, web/*.css and the module names the scripts register.
+      - name: Manifest
+        run: node tests/compat/manifest.mjs
+
+      # Jellyfin.Controller's major.minor against meta.json's targetAbi and Compatibility.Tested, and the
+      # Sqlite packages against the ones Jellyfin pins for that release (it reads its file from GitHub).
+      - name: Jellyfin version and Sqlite
+        run: node tests/compat/versions.mjs
+
+      # Which Jellyfin images to test: only the tested release, or on the nightly also the newer ones.
+      - name: Choose Jellyfin tags
+        id: choose
+        env:
+          EVENT: ${{ forgejo.event_name }}
+          REQUESTED: ${{ inputs.jellyfin_tag }}
+        run: |
+          tested=$(node tests/compat/tag.mjs)
+          if [ "$EVENT" = schedule ]; then
+            tags=$(printf '%s\n' "$tested" latest unstable | jq -R . | jq -sc .)
+          elif [ -n "$REQUESTED" ]; then
+            if ! printf '%s' "$REQUESTED" | grep -Eq '^[A-Za-z0-9._-]+$'; then
+              echo "::error::'$REQUESTED' is not a Docker tag"
+              exit 1
+            fi
+            tags=$(jq -nc --arg tag "$REQUESTED" '[$tag]')
+          else
+            tags=$(jq -nc --arg tag "$tested" '[$tag]')
+          fi
+          echo "tags=$tags" >> "$GITHUB_OUTPUT"
+          echo "Testing Jellyfin: $tags" >> "$GITHUB_STEP_SUMMARY"
+
+  # The one build of the plugin that is tested and, on main, released.
+  plugin:
+    name: Build plugin
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The web files lowered for older TV browsers (tools/legacy), embedded like the rest.
+      - name: Legacy web assets
+        uses: ./.forgejo/actions/legacy-assets
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Build
+        run: dotnet build Jellyfin.Plugin.HeraTv.csproj -c Release -o out
+
+      # A release without them would serve older TV browsers Jellyfin's own page.
+      - name: Legacy assets are in the plugin
+        run: .forgejo/scripts/legacy-embedded.sh out/Jellyfin.Plugin.HeraTv.dll
+
+      # Artifacts go through Forgejo's own forks of the upload and download actions: GitHub's v4 and
+      # later refuse to talk to anything but github.com.
+      - name: Upload plugin
+        uses: https://data.forgejo.org/forgejo/upload-artifact@16871d9e8cfcf27ff31822cac382bbb5450f1e1e # v4
+        with:
+          name: plugin
+          path: out/
+          if-no-files-found: error
+          retention-days: 7
+
+  test:
+    name: Jellyfin ${{ matrix.tag }}
+    needs: [check, plugin]
+    runs-on: docker
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        tag: ${{ fromJSON(needs.check.outputs.tags) }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download plugin
+        uses: https://data.forgejo.org/forgejo/download-artifact@d8d0a99033603453ad2255e58720b460a0555e1e # v4
+        with:
+          name: plugin
+          path: out
+
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: tests/compat/package-lock.json
+
+      # Chromium's system libraries come from apt, which the runner's root user can use.
+      - name: Install
+        working-directory: tests/compat
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Test
+        working-directory: tests/compat
+        env:
+          TAG: ${{ matrix.tag }}
+        run: node run.mjs --tag "$TAG" --plugin ../../out
+
+      - name: Summary
+        if: ${{ !cancelled() }}
+        run: '[ ! -f tests/compat/results/summary.md ] || cat tests/compat/results/summary.md >> "$GITHUB_STEP_SUMMARY"'
+
+      - name: Upload screenshots and summary
+        if: ${{ !cancelled() }}
+        uses: https://data.forgejo.org/forgejo/upload-artifact@16871d9e8cfcf27ff31822cac382bbb5450f1e1e # v4
+        with:
+          name: compat-${{ matrix.tag }}
+          path: tests/compat/results/
+          if-no-files-found: warn
+          retention-days: 14
+
+  # Nightly only: Hera recompiled against the newest Jellyfin.Controller and Jellyfin.Model on NuGet,
+  # and run against the Jellyfin image that goes with them. Nothing newer than the releases means the
+  # `unstable` run has nothing to rebuild and is skipped.
+  rebuilt:
+    name: Rebuilt for ${{ matrix.tag }}
+    if: ${{ forgejo.event_name == 'schedule' }}
+    runs-on: docker
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - kind: stable
+            tag: latest
+          - kind: prerelease
+            tag: unstable
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: tests/compat/package-lock.json
+
+      - name: Newest Jellyfin.Controller
+        id: version
+        env:
+          KIND: ${{ matrix.kind }}
+        run: |
+          version=$(node tests/compat/newest.mjs "$KIND")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [ -n "$version" ]; then
+            echo "Rebuilding against Jellyfin.Controller $version ($KIND)" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No $KIND Jellyfin.Controller newer than the releases: nothing to rebuild" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      # The web files lowered for older TV browsers (tools/legacy), embedded like the rest.
+      - name: Legacy web assets
+        if: ${{ steps.version.outputs.version != '' }}
+        run: |
+          npm ci
+          npm run build:legacy
+
+      - name: Setup .NET
+        if: ${{ steps.version.outputs.version != '' }}
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 11.0.x
+
+      # `dotnet add package` rewrites the version in this checkout's project file only.
+      - name: Build
+        id: build
+        if: ${{ steps.version.outputs.version != '' }}
+        continue-on-error: true
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -o pipefail
+          {
+            dotnet add Jellyfin.Plugin.HeraTv.csproj package Jellyfin.Controller --version "$VERSION"
+            dotnet add Jellyfin.Plugin.HeraTv.csproj package Jellyfin.Model --version "$VERSION"
+            dotnet build Jellyfin.Plugin.HeraTv.csproj -c Release -o out
+          } 2>&1 | tee build.log
+
+      - name: Legacy assets are in the plugin
+        if: ${{ steps.build.outcome == 'success' }}
+        run: .forgejo/scripts/legacy-embedded.sh out/Jellyfin.Plugin.HeraTv.dll
+
+      - name: Summarise a build that failed
+        if: ${{ steps.build.outcome == 'failure' }}
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          TAG: ${{ matrix.tag }}
+        run: node tests/compat/build-failure.mjs --log build.log --controller "$VERSION" --tag "$TAG" --out tests/compat/results
+
+      - name: Install
+        if: ${{ steps.build.outcome == 'success' }}
+        working-directory: tests/compat
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Test
+        if: ${{ steps.build.outcome == 'success' }}
+        working-directory: tests/compat
+        env:
+          TAG: ${{ matrix.tag }}
+        run: node run.mjs --tag "$TAG" --plugin ../../out
+
+      - name: Summary
+        if: ${{ !cancelled() }}
+        run: '[ ! -f tests/compat/results/summary.md ] || cat tests/compat/results/summary.md >> "$GITHUB_STEP_SUMMARY"'
+
+      - name: Upload screenshots and summary
+        if: ${{ !cancelled() && steps.version.outputs.version != '' }}
+        uses: https://data.forgejo.org/forgejo/upload-artifact@16871d9e8cfcf27ff31822cac382bbb5450f1e1e # v4
+        with:
+          name: compat-${{ matrix.tag }}-rebuilt
+          path: tests/compat/results/
+          if-no-files-found: warn
+          retention-days: 14
+
+      # The artifact is uploaded first; this is what turns the nightly run red.
+      - name: Fail when the build failed
+        if: ${{ steps.build.outcome == 'failure' }}
+        run: exit 1
+
+  # The check branch protection requires. The test jobs are named after the Jellyfin release they
+  # run against, which changes with every Jellyfin bump; this one keeps one name and fails unless
+  # the scripts' checks, the build and every test passed.
+  gate:
+    name: Compatibility
+    needs: [check, plugin, test]
+    if: ${{ !cancelled() && forgejo.event_name != 'schedule' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Everything passed
+        env:
+          CHECK: ${{ needs.check.result }}
+          PLUGIN: ${{ needs.plugin.result }}
+          TEST: ${{ needs.test.result }}
+        run: |
+          echo "check: $CHECK, plugin: $PLUGIN, test: $TEST"
+          [ "$CHECK" = success ] && [ "$PLUGIN" = success ] && [ "$TEST" = success ]
+
+  # One issue per newer Jellyfin tag: opened or updated while either run fails, closed when both pass.
+  # Only the nightly run reports, and only for the tags that are not the tested release.
+  report:
+    name: Report ${{ matrix.tag }}
+    needs: [test, rebuilt]
+    if: ${{ !cancelled() && forgejo.event_name == 'schedule' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        tag:
+          - latest
+          - unstable
+    steps:
+      - name: Download results of this build
+        continue-on-error: true
+        uses: https://data.forgejo.org/forgejo/download-artifact@d8d0a99033603453ad2255e58720b460a0555e1e # v4
+        with:
+          name: compat-${{ matrix.tag }}
+          path: results/built
+
+      - name: Download results of the rebuilt one
+        continue-on-error: true
+        uses: https://data.forgejo.org/forgejo/download-artifact@d8d0a99033603453ad2255e58720b460a0555e1e # v4
+        with:
+          name: compat-${{ matrix.tag }}-rebuilt
+          path: results/rebuilt
+
+      # The job's token can write issues on a scheduled run. Forgejo's issue search takes the title as
+      # keywords, so the match is made on the exact title afterwards.
+      - name: Open, update or close the issue
+        env:
+          TOKEN: ${{ forgejo.token }}
+          API: ${{ forgejo.server_url }}/api/v1/repos/${{ forgejo.repository }}
+          TAG: ${{ matrix.tag }}
+          RUN_URL: ${{ forgejo.server_url }}/${{ forgejo.repository }}/actions/runs/${{ forgejo.run_id }}
+        run: |
+          api() { curl -fsS -H "Authorization: token $TOKEN" -H 'Content-Type: application/json' "$@"; }
+          title="Compatibility: Jellyfin $TAG"
+          number=$(api -G "$API/issues" --data-urlencode state=open --data-urlencode type=issues \
+              --data-urlencode "q=$title" --data-urlencode limit=50 \
+            | jq -r --arg title "$title" 'map(select(.title == $title)) | first | .number // empty')
+          built=$(jq -r .status results/built/summary.json 2>/dev/null || echo missing)
+          # A rebuild that was not run (nothing newer on NuGet, or the job could not start) is no finding.
+          rebuilt=$(jq -r .status results/rebuilt/summary.json 2>/dev/null || echo none)
+
+          if [ "$built" = passed ] && { [ "$rebuilt" = passed ] || [ "$rebuilt" = none ]; }; then
+            if [ -n "$number" ]; then
+              jq -n --arg body "Hera passes against Jellyfin \`$TAG\` again: $RUN_URL" '{body: $body}' \
+                | api -X POST "$API/issues/$number/comments" -d @- >/dev/null
+              api -X PATCH "$API/issues/$number" -d '{"state": "closed"}' >/dev/null
+              echo "Closed #$number"
+            fi
+            exit 0
+          fi
+
+          {
+            echo "### This build, as released"
+            echo
+            if [ -f results/built/summary.md ]; then
+              cat results/built/summary.md
+            else
+              echo "The run for Jellyfin \`$TAG\` produced no summary."
+            fi
+            if [ "$rebuilt" != none ]; then
+              echo
+              echo "### Recompiled against the newest Jellyfin packages"
+              echo
+              cat results/rebuilt/summary.md
+            fi
+            echo
+            echo "Screenshots and the server log are attached to [the run]($RUN_URL)."
+          } > body.md
+
+          if [ -n "$number" ]; then
+            jq -n --rawfile body body.md '{body: $body}' | api -X PATCH "$API/issues/$number" -d @- >/dev/null
+            echo "Updated #$number"
+          else
+            number=$(jq -n --arg title "$title" --rawfile body body.md '{title: $title, body: $body}' \
+              | api -X POST "$API/issues" -d @- | jq -r .number)
+            echo "Opened #$number"
+          fi
+
+  # Only a push to main, and only after the gate: the plugin zipped here is the artifact that passed.
+  # The job's own token can write releases, release assets and a branch on a push; what it does starts
+  # no workflow, which is wanted here. Any push that does not carry a new version ends at the version
+  # check.
+  release:
+    name: Release
+    needs: gate
+    if: ${{ forgejo.event_name == 'push' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TOKEN: ${{ forgejo.token }}
+      API: ${{ forgejo.server_url }}/api/v1/repos/${{ forgejo.repository }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Version
+        id: version
+        run: |
+          version=$(jq -r .version meta.json)
+          project=$(sed -n 's|.*<Version>\(.*\)</Version>.*|\1|p' Jellyfin.Plugin.HeraTv.csproj)
+          if [[ "$version" != "$project" ]]; then
+            echo "::error::meta.json says $version but the project says $project"
+            exit 1
+          fi
+          status=$(curl -sS -o /dev/null -w '%{http_code}' -H "Authorization: token $TOKEN" "$API/tags/v${version}")
+          case "$status" in
+            200) echo "released=true" >> "$GITHUB_OUTPUT" ;;
+            404) echo "released=false" >> "$GITHUB_OUTPUT" ;;
+            *)
+              echo "::error::asking for the v${version} tag answered HTTP $status"
+              exit 1
+              ;;
+          esac
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+
+      - name: Download plugin
+        if: ${{ steps.version.outputs.released == 'false' }}
+        uses: https://data.forgejo.org/forgejo/download-artifact@d8d0a99033603453ad2255e58720b460a0555e1e # v4
+        with:
+          name: plugin
+          path: out
+
+      - name: Package
+        if: ${{ steps.version.outputs.released == 'false' }}
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          if ! command -v zip >/dev/null || ! command -v unzip >/dev/null; then
+            apt-get update -qq && apt-get install -y -qq zip unzip
+          fi
+          mkdir -p dist
+          zip -j -X "dist/hera-tv_${VERSION}.zip" out/Jellyfin.Plugin.HeraTv.dll meta.json
+          unzip -l "dist/hera-tv_${VERSION}.zip"
+
+      # meta.json's changelog, written in Markdown, is the release's notes; the manifest links each
+      # version's Revision History entry to them (.forgejo/scripts/manifest.sh). A release left without
+      # its zip would count as released at the next push and never get one, so it is removed (with its
+      # tag) when the upload fails, and the next run starts again.
+      - name: Release
+        if: ${{ steps.version.outputs.released == 'false' }}
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          api() { curl -fsS -H "Authorization: token $TOKEN" "$@"; }
+          id=$(jq -n --arg tag "v${VERSION}" --arg sha "$GITHUB_SHA" --arg name "Hera TV ${VERSION}" --arg body "$(jq -r .changelog meta.json)" \
+              '{tag_name: $tag, target_commitish: $sha, name: $name, body: $body}' \
+            | api -H 'Content-Type: application/json' -X POST "$API/releases" -d @- | jq -r .id)
+          if ! api -F "attachment=@dist/hera-tv_${VERSION}.zip" -X POST "$API/releases/${id}/assets?name=hera-tv_${VERSION}.zip" >/dev/null; then
+            echo "::error::uploading hera-tv_${VERSION}.zip failed; removing the release again"
+            api -X DELETE "$API/releases/${id}" || true
+            api -X DELETE "$API/tags/v${VERSION}" || true
+            exit 1
+          fi
+          echo "Released v${VERSION}"
+
+      - name: Publish manifest
+        if: ${{ steps.version.outputs.released == 'false' }}
+        run: .forgejo/scripts/publish-manifest.sh "v${{ steps.version.outputs.version }}"

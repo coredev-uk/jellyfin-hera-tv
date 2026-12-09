@@ -3,7 +3,7 @@
 ### Hera TV
 
 [![Jellyfin 12.4](https://img.shields.io/badge/jellyfin-12.4-00A4DC?logo=jellyfin&logoColor=white)](https://jellyfin.org)
-[![Build](https://github.com/coredev-uk/jellyfin-hera-tv/actions/workflows/build.yaml/badge.svg)](https://github.com/coredev-uk/jellyfin-hera-tv/actions/workflows/build.yaml)
+[![Last commit](https://img.shields.io/gitea/last-commit/coredev/jellyfin-hera-tv?gitea_url=https%3A%2F%2Fgit.coredev.uk)](https://git.coredev.uk/coredev/jellyfin-hera-tv/commits/branch/main)
 
 A Jellyfin plugin that gives the web client the look of Apple's TV app, with Seerr, Sonarr, Radarr and SABnzbd built into the library.
 
@@ -55,8 +55,10 @@ The plugin is one DLL and its `meta.json`, in a folder of its own under `plugins
 **From the plugin catalogue.** In Jellyfin, open Dashboard → Plugins → Repositories, add a repository with this URL, then find Hera TV under Catalogue, install it and restart Jellyfin:
 
 ```
-https://raw.githubusercontent.com/coredev-uk/jellyfin-hera-tv/manifest/manifest.json
+https://git.coredev.uk/coredev/jellyfin-hera-tv/raw/branch/manifest/manifest.json
 ```
+
+The repository's earlier address, `https://raw.githubusercontent.com/coredev-uk/jellyfin-hera-tv/manifest/manifest.json`, keeps working: GitHub mirrors the same branch.
 
 Updates arrive the same way. Jellyfin's Update Plugins task installs a newer version from the catalogue, or you can update it by hand there, and a restart loads it.
 
@@ -107,7 +109,7 @@ A build without Node (a plain `dotnet build`) has no legacy copy: the plugin wor
 
 Hera TV restyles and adds to Jellyfin's own web client, so a Jellyfin release can change something it leans on. The plugin is built so that costs a feature on one page, never a usable page, and so that someone hears about it.
 
-**What CI checks.** Every pull request, and every push to main, runs Hera in a real Jellyfin (`.github/workflows/compat.yaml`, `tests/compat`) and fails unless:
+**What CI checks.** Every pull request, and every push to main, runs Hera in a real Jellyfin (`.forgejo/workflows/ci.yaml`, `tests/compat`) and fails unless:
 
 - the plugin is Active and Jellyfin's log has no error with the plugin in its stack;
 - every Hera endpoint answers as it should to an administrator, to an ordinary user and to nobody, with no 5xx;
@@ -116,7 +118,7 @@ Hera TV restyles and adds to Jellyfin's own web client, so a Jellyfin release ca
 - the same holds in the TV layout at 1920×1080 driven with a remote's keys, on the sign-in page, and `?hera=off` really does take Hera off the tab;
 - the header's search, the profile menu (Control Center) and the pause screen answer to a click or a pause.
 
-Further checks on pull requests (`.github/workflows/build.yaml`) catch a misspelt or unused name in the scripts, a selector for Jellyfin's markup written outside the `JF` map, a stylesheet or module the server's manifest and the scripts disagree about, a Jellyfin.Controller whose major.minor differs from `meta.json`'s `targetAbi` or the releases listed in `Compatibility.Tested`, and a `Microsoft.Data.Sqlite` that differs from the one Jellyfin itself ships (the server supplies that assembly, and a different one stops the server). Merging needs the "Compatibility" check, which passes only when every compat run on the pull request passed; its name stays the same when the Jellyfin release under test changes. A release is published only after the compat run passed on its commit. Nightly, the same run goes against Jellyfin's `latest` and `unstable` images, as released and recompiled against the newest `Jellyfin.Controller` on NuGet, and one issue per tag, *Compatibility: Jellyfin latest* or *unstable*, collects what failed and closes itself when it passes again.
+Further checks in the same workflow catch a misspelt or unused name in the scripts, a selector for Jellyfin's markup written outside the `JF` map, a stylesheet or module the server's manifest and the scripts disagree about, a Jellyfin.Controller whose major.minor differs from `meta.json`'s `targetAbi` or the releases listed in `Compatibility.Tested`, and a `Microsoft.Data.Sqlite` that differs from the one Jellyfin itself ships (the server supplies that assembly, and a different one stops the server). Merging needs the "Compatibility" check, which passes only when every compat run on the pull request passed; its name stays the same when the Jellyfin release under test changes. A release is published only after the compat run passed on its commit, and it contains the plugin that run tested. Nightly, the same run goes against Jellyfin's `latest` and `unstable` images, as released and recompiled against the newest `Jellyfin.Controller` on NuGet, and one issue per tag, *Compatibility: Jellyfin latest* or *unstable*, collects what failed and closes itself when it passes again.
 
 **What the Dashboard shows.** Dashboard → Plugins → Hera TV has a compatibility section: the Jellyfin version and the releases this build was tested on, when Hera last added itself to the web client's page, how many browsers have reported since the server started, any server feature that failed (stream sampling, the notification centre, the Letterboxd watcher, and so on, with when it began and how often), and a table of every module that is standing aside, only partly working or switched off, with the page, the piece of Jellyfin it is missing and who reported it. It says everything is fine only when a browser has actually checked in. The same faults are in Jellyfin's log, once at warning level and as errors when a feature gives up.
 
@@ -132,7 +134,7 @@ Further checks on pull requests (`.github/workflows/build.yaml`) catch a misspel
 
 ## Contributing
 
-Report bugs and request features with [Issues](https://github.com/coredev-uk/jellyfin-hera-tv/issues). Read [DESIGN.md](DESIGN.md) and [PRODUCT.md](PRODUCT.md) before changing how anything looks.
+The repository lives at [git.coredev.uk](https://git.coredev.uk/coredev/jellyfin-hera-tv); GitHub has a read-only mirror. Report bugs and request features with [Issues](https://git.coredev.uk/coredev/jellyfin-hera-tv/issues) (sign in with GitHub). Read [DESIGN.md](DESIGN.md) and [PRODUCT.md](PRODUCT.md) before changing how anything looks.
 
 ## Licence
 
