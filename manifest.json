@@ -9,148 +9,156 @@
     "imageUrl": "https://raw.githubusercontent.com/coredev-uk/jellyfin-hera-tv/main/assets/plugin-banner.png",
     "versions": [
       {
-        "version": "1.15.1.0",
-        "changelog": "[What's new in 1.15.1.0, on GitHub](https://github.com/coredev-uk/jellyfin-hera-tv/releases/tag/v1.15.1.0)",
+        "version": "1.15.2.0",
+        "changelog": "[Release notes for 1.15.2.0](https://git.coredev.uk/coredev/jellyfin-hera-tv/releases/tag/v1.15.2.0)",
         "targetAbi": "12.4.0.0",
-        "sourceUrl": "https://github.com/coredev-uk/jellyfin-hera-tv/releases/download/v1.15.1.0/hera-tv_1.15.1.0.zip",
+        "sourceUrl": "https://git.coredev.uk/coredev/jellyfin-hera-tv/releases/download/v1.15.2.0/hera-tv_1.15.2.0.zip",
+        "checksum": "dfefc6819f2b679fd40532d8a25442df",
+        "timestamp": "2026-12-10T02:30:27Z"
+      },
+      {
+        "version": "1.15.1.0",
+        "changelog": "[Release notes for 1.15.1.0](https://git.coredev.uk/coredev/jellyfin-hera-tv/releases/tag/v1.15.1.0)",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://git.coredev.uk/coredev/jellyfin-hera-tv/releases/download/v1.15.1.0/hera-tv_1.15.1.0.zip",
         "checksum": "12c27e5bf6a29a7a67d80e9f9543ad7d",
-        "timestamp": "2026-11-28T02:58:51Z"
+        "timestamp": "2026-11-28T02:53:09Z"
       },
       {
         "version": "1.15.0.0",
-        "changelog": "[What's new in 1.15.0.0, on GitHub](https://github.com/coredev-uk/jellyfin-hera-tv/releases/tag/v1.15.0.0)",
+        "changelog": "[Release notes for 1.15.0.0](https://git.coredev.uk/coredev/jellyfin-hera-tv/releases/tag/v1.15.0.0)",
         "targetAbi": "12.4.0.0",
-        "sourceUrl": "https://github.com/coredev-uk/jellyfin-hera-tv/releases/download/v1.15.0.0/hera-tv_1.15.0.0.zip",
+        "sourceUrl": "https://git.coredev.uk/coredev/jellyfin-hera-tv/releases/download/v1.15.0.0/hera-tv_1.15.0.0.zip",
         "checksum": "5cbffeb5400e6edaaff1495ffb0d1efb",
-        "timestamp": "2026-11-28T02:45:18Z"
+        "timestamp": "2026-11-28T02:39:56Z"
       },
       {
         "version": "1.14.1.0",
-        "changelog": "[What's new in 1.14.1.0, on GitHub](https://github.com/coredev-uk/jellyfin-hera-tv/releases/tag/v1.14.1.0)",
+        "changelog": "[Release notes for 1.14.1.0](https://git.coredev.uk/coredev/jellyfin-hera-tv/releases/tag/v1.14.1.0)",
         "targetAbi": "12.4.0.0",
-        "sourceUrl": "https://github.com/coredev-uk/jellyfin-hera-tv/releases/download/v1.14.1.0/hera-tv_1.14.1.0.zip",
+        "sourceUrl": "https://git.coredev.uk/coredev/jellyfin-hera-tv/releases/download/v1.14.1.0/hera-tv_1.14.1.0.zip",
         "checksum": "d771987d4a7c909110012d48b7a3b377",
-        "timestamp": "2026-11-27T22:00:17Z"
+        "timestamp": "2026-11-27T21:55:14Z"
       },
       {
         "version": "1.14.0.0",
-        "changelog": "[What's new in 1.14.0.0, on GitHub](https://github.com/coredev-uk/jellyfin-hera-tv/releases/tag/v1.14.0.0)",
+        "changelog": "[Release notes for 1.14.0.0](https://git.coredev.uk/coredev/jellyfin-hera-tv/releases/tag/v1.14.0.0)",
         "targetAbi": "12.4.0.0",
-        "sourceUrl": "https://github.com/coredev-uk/jellyfin-hera-tv/releases/download/v1.14.0.0/hera-tv_1.14.0.0.zip",
+        "sourceUrl": "https://git.coredev.uk/coredev/jellyfin-hera-tv/releases/download/v1.14.0.0/hera-tv_1.14.0.0.zip",
         "checksum": "1f291fcb935e5924c7d6e99c99053668",
-        "timestamp": "2026-11-27T21:46:41Z"
+        "timestamp": "2026-11-27T21:41:40Z"
       },
       {
         "version": "1.13.0.0",
-        "changelog": "[What's new in 1.13.0.0, on GitHub](https://github.com/coredev-uk/jellyfin-hera-tv/releases/tag/v1.13.0.0)",
+        "changelog": "[Release notes for 1.13.0.0](https://git.coredev.uk/coredev/jellyfin-hera-tv/releases/tag/v1.13.0.0)",
         "targetAbi": "12.4.0.0",
-        "sourceUrl": "https://github.com/coredev-uk/jellyfin-hera-tv/releases/download/v1.13.0.0/hera-tv_1.13.0.0.zip",
+        "sourceUrl": "https://git.coredev.uk/coredev/jellyfin-hera-tv/releases/download/v1.13.0.0/hera-tv_1.13.0.0.zip",
         "checksum": "92843e7e03ed06bc834f6504b9c23f71",
-        "timestamp": "2026-11-27T18:14:44Z"
+        "timestamp": "2026-11-27T18:14:13Z"
       },
       {
         "version": "1.12.2.0",
-        "changelog": "[What's new in 1.12.2.0, on GitHub](https://github.com/coredev-uk/jellyfin-hera-tv/releases/tag/v1.12.2.0)",
+        "changelog": "[Release notes for 1.12.2.0](https://git.coredev.uk/coredev/jellyfin-hera-tv/releases/tag/v1.12.2.0)",
         "targetAbi": "12.4.0.0",
-        "sourceUrl": "https://github.com/coredev-uk/jellyfin-hera-tv/releases/download/v1.12.2.0/hera-tv_1.12.2.0.zip",
+        "sourceUrl": "https://git.coredev.uk/coredev/jellyfin-hera-tv/releases/download/v1.12.2.0/hera-tv_1.12.2.0.zip",
         "checksum": "b22d2a827196402cd44ce3d72e08202c",
-        "timestamp": "2026-11-27T17:18:51Z"
+        "timestamp": "2026-11-27T17:18:16Z"
       },
       {
         "version": "1.12.1.0",
-        "changelog": "[What's new in 1.12.1.0, on GitHub](https://github.com/coredev-uk/jellyfin-hera-tv/releases/tag/v1.12.1.0)",
+        "changelog": "[Release notes for 1.12.1.0](https://git.coredev.uk/coredev/jellyfin-hera-tv/releases/tag/v1.12.1.0)",
         "targetAbi": "12.4.0.0",
-        "sourceUrl": "https://github.com/coredev-uk/jellyfin-hera-tv/releases/download/v1.12.1.0/hera-tv_1.12.1.0.zip",
+        "sourceUrl": "https://git.coredev.uk/coredev/jellyfin-hera-tv/releases/download/v1.12.1.0/hera-tv_1.12.1.0.zip",
         "checksum": "6579436e1d6ea83f152431df493f790a",
-        "timestamp": "2026-11-27T16:49:32Z"
+        "timestamp": "2026-11-27T16:49:11Z"
       },
       {
         "version": "1.12.0.0",
-        "changelog": "[What's new in 1.12.0.0, on GitHub](https://github.com/coredev-uk/jellyfin-hera-tv/releases/tag/v1.12.0.0)",
+        "changelog": "[Release notes for 1.12.0.0](https://git.coredev.uk/coredev/jellyfin-hera-tv/releases/tag/v1.12.0.0)",
         "targetAbi": "12.4.0.0",
-        "sourceUrl": "https://github.com/coredev-uk/jellyfin-hera-tv/releases/download/v1.12.0.0/hera-tv_1.12.0.0.zip",
+        "sourceUrl": "https://git.coredev.uk/coredev/jellyfin-hera-tv/releases/download/v1.12.0.0/hera-tv_1.12.0.0.zip",
         "checksum": "5395fce4747741ea4779f039bb420396",
-        "timestamp": "2026-11-27T15:33:12Z"
+        "timestamp": "2026-11-27T15:32:46Z"
       },
       {
         "version": "1.11.3.0",
-        "changelog": "[What's new in 1.11.3.0, on GitHub](https://github.com/coredev-uk/jellyfin-hera-tv/releases/tag/v1.11.3.0)",
+        "changelog": "[Release notes for 1.11.3.0](https://git.coredev.uk/coredev/jellyfin-hera-tv/releases/tag/v1.11.3.0)",
         "targetAbi": "12.4.0.0",
-        "sourceUrl": "https://github.com/coredev-uk/jellyfin-hera-tv/releases/download/v1.11.3.0/hera-tv_1.11.3.0.zip",
+        "sourceUrl": "https://git.coredev.uk/coredev/jellyfin-hera-tv/releases/download/v1.11.3.0/hera-tv_1.11.3.0.zip",
         "checksum": "78aa6c4150935086abd710f66552e16b",
-        "timestamp": "2026-11-21T21:37:26Z"
+        "timestamp": "2026-11-21T21:36:59Z"
       },
       {
         "version": "1.11.2.0",
-        "changelog": "[What's new in 1.11.2.0, on GitHub](https://github.com/coredev-uk/jellyfin-hera-tv/releases/tag/v1.11.2.0)",
+        "changelog": "[Release notes for 1.11.2.0](https://git.coredev.uk/coredev/jellyfin-hera-tv/releases/tag/v1.11.2.0)",
         "targetAbi": "12.4.0.0",
-        "sourceUrl": "https://github.com/coredev-uk/jellyfin-hera-tv/releases/download/v1.11.2.0/hera-tv_1.11.2.0.zip",
+        "sourceUrl": "https://git.coredev.uk/coredev/jellyfin-hera-tv/releases/download/v1.11.2.0/hera-tv_1.11.2.0.zip",
         "checksum": "8049f420fb6861bdb89e54b80ec0bb67",
-        "timestamp": "2026-11-18T22:20:41Z"
+        "timestamp": "2026-11-18T22:20:16Z"
       },
       {
         "version": "1.11.1.0",
-        "changelog": "[What's new in 1.11.1.0, on GitHub](https://github.com/coredev-uk/jellyfin-hera-tv/releases/tag/v1.11.1.0)",
+        "changelog": "[Release notes for 1.11.1.0](https://git.coredev.uk/coredev/jellyfin-hera-tv/releases/tag/v1.11.1.0)",
         "targetAbi": "12.4.0.0",
-        "sourceUrl": "https://github.com/coredev-uk/jellyfin-hera-tv/releases/download/v1.11.1.0/hera-tv_1.11.1.0.zip",
+        "sourceUrl": "https://git.coredev.uk/coredev/jellyfin-hera-tv/releases/download/v1.11.1.0/hera-tv_1.11.1.0.zip",
         "checksum": "d61adc7bbcd346681603bf86292af39a",
-        "timestamp": "2026-11-18T22:04:16Z"
+        "timestamp": "2026-11-18T22:03:45Z"
       },
       {
         "version": "1.11.0.0",
-        "changelog": "[What's new in 1.11.0.0, on GitHub](https://github.com/coredev-uk/jellyfin-hera-tv/releases/tag/v1.11.0.0)",
+        "changelog": "[Release notes for 1.11.0.0](https://git.coredev.uk/coredev/jellyfin-hera-tv/releases/tag/v1.11.0.0)",
         "targetAbi": "12.4.0.0",
-        "sourceUrl": "https://github.com/coredev-uk/jellyfin-hera-tv/releases/download/v1.11.0.0/hera-tv_1.11.0.0.zip",
+        "sourceUrl": "https://git.coredev.uk/coredev/jellyfin-hera-tv/releases/download/v1.11.0.0/hera-tv_1.11.0.0.zip",
         "checksum": "9617611449c25ede5361d46ce45cb8f3",
-        "timestamp": "2026-11-18T21:35:57Z"
+        "timestamp": "2026-11-18T21:35:36Z"
       },
       {
         "version": "1.10.4.0",
-        "changelog": "[What's new in 1.10.4.0, on GitHub](https://github.com/coredev-uk/jellyfin-hera-tv/releases/tag/v1.10.4.0)",
+        "changelog": "[Release notes for 1.10.4.0](https://git.coredev.uk/coredev/jellyfin-hera-tv/releases/tag/v1.10.4.0)",
         "targetAbi": "12.4.0.0",
-        "sourceUrl": "https://github.com/coredev-uk/jellyfin-hera-tv/releases/download/v1.10.4.0/hera-tv_1.10.4.0.zip",
+        "sourceUrl": "https://git.coredev.uk/coredev/jellyfin-hera-tv/releases/download/v1.10.4.0/hera-tv_1.10.4.0.zip",
         "checksum": "e53382a103158e85d268c217f372ba2b",
-        "timestamp": "2026-11-18T20:54:26Z"
+        "timestamp": "2026-11-18T20:53:52Z"
       },
       {
         "version": "1.10.3.0",
-        "changelog": "[What's new in 1.10.3.0, on GitHub](https://github.com/coredev-uk/jellyfin-hera-tv/releases/tag/v1.10.3.0)",
+        "changelog": "[Release notes for 1.10.3.0](https://git.coredev.uk/coredev/jellyfin-hera-tv/releases/tag/v1.10.3.0)",
         "targetAbi": "12.4.0.0",
-        "sourceUrl": "https://github.com/coredev-uk/jellyfin-hera-tv/releases/download/v1.10.3.0/hera-tv_1.10.3.0.zip",
+        "sourceUrl": "https://git.coredev.uk/coredev/jellyfin-hera-tv/releases/download/v1.10.3.0/hera-tv_1.10.3.0.zip",
         "checksum": "159a2e807378e7b45c806e058d2535cc",
-        "timestamp": "2026-11-18T20:29:49Z"
+        "timestamp": "2026-11-18T20:29:21Z"
       },
       {
         "version": "1.10.2.0",
-        "changelog": "[What's new in 1.10.2.0, on GitHub](https://github.com/coredev-uk/jellyfin-hera-tv/releases/tag/v1.10.2.0)",
+        "changelog": "[Release notes for 1.10.2.0](https://git.coredev.uk/coredev/jellyfin-hera-tv/releases/tag/v1.10.2.0)",
         "targetAbi": "12.4.0.0",
-        "sourceUrl": "https://github.com/coredev-uk/jellyfin-hera-tv/releases/download/v1.10.2.0/hera-tv_1.10.2.0.zip",
+        "sourceUrl": "https://git.coredev.uk/coredev/jellyfin-hera-tv/releases/download/v1.10.2.0/hera-tv_1.10.2.0.zip",
         "checksum": "9a33f28d738a4296c2bdcb3dd714de0f",
-        "timestamp": "2026-11-18T19:58:56Z"
+        "timestamp": "2026-11-18T19:58:36Z"
       },
       {
         "version": "1.10.1.0",
-        "changelog": "[What's new in 1.10.1.0, on GitHub](https://github.com/coredev-uk/jellyfin-hera-tv/releases/tag/v1.10.1.0)",
+        "changelog": "[Release notes for 1.10.1.0](https://git.coredev.uk/coredev/jellyfin-hera-tv/releases/tag/v1.10.1.0)",
         "targetAbi": "12.4.0.0",
-        "sourceUrl": "https://github.com/coredev-uk/jellyfin-hera-tv/releases/download/v1.10.1.0/hera-tv_1.10.1.0.zip",
+        "sourceUrl": "https://git.coredev.uk/coredev/jellyfin-hera-tv/releases/download/v1.10.1.0/hera-tv_1.10.1.0.zip",
         "checksum": "674664f76cfcaaa10f8f0ff7d6b95fb0",
-        "timestamp": "2026-11-18T19:43:03Z"
+        "timestamp": "2026-11-18T19:42:41Z"
       },
       {
         "version": "1.10.0.0",
-        "changelog": "[What's new in 1.10.0.0, on GitHub](https://github.com/coredev-uk/jellyfin-hera-tv/releases/tag/v1.10.0.0)",
+        "changelog": "[Release notes for 1.10.0.0](https://git.coredev.uk/coredev/jellyfin-hera-tv/releases/tag/v1.10.0.0)",
         "targetAbi": "12.4.0.0",
-        "sourceUrl": "https://github.com/coredev-uk/jellyfin-hera-tv/releases/download/v1.10.0.0/hera-tv_1.10.0.0.zip",
+        "sourceUrl": "https://git.coredev.uk/coredev/jellyfin-hera-tv/releases/download/v1.10.0.0/hera-tv_1.10.0.0.zip",
         "checksum": "843af9f73f3fd716ce2b9f708f0c7681",
-        "timestamp": "2026-11-18T18:36:53Z"
+        "timestamp": "2026-11-18T18:36:23Z"
       },
       {
         "version": "1.9.3.0",
-        "changelog": "[What's new in 1.9.3.0, on GitHub](https://github.com/coredev-uk/jellyfin-hera-tv/releases/tag/v1.9.3.0)",
+        "changelog": "[Release notes for 1.9.3.0](https://git.coredev.uk/coredev/jellyfin-hera-tv/releases/tag/v1.9.3.0)",
         "targetAbi": "12.4.0.0",
-        "sourceUrl": "https://github.com/coredev-uk/jellyfin-hera-tv/releases/download/v1.9.3.0/hera-tv_1.9.3.0.zip",
+        "sourceUrl": "https://git.coredev.uk/coredev/jellyfin-hera-tv/releases/download/v1.9.3.0/hera-tv_1.9.3.0.zip",
         "checksum": "fe38bade1e7b6f9cd86eb19ac44df654",
-        "timestamp": "2026-11-18T18:31:57Z"
+        "timestamp": "2026-11-18T18:31:33Z"
       }
     ]
   }
