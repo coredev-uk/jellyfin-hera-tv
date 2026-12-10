@@ -1,3 +1,6 @@
+> [!WARNING]
+> **This GitHub repository is archived.** Hera TV lives at [git.coredev.uk/coredev/jellyfin-hera-tv](https://git.coredev.uk/coredev/jellyfin-hera-tv). The plugin catalogue at `https://raw.githubusercontent.com/coredev-uk/jellyfin-hera-tv/manifest/manifest.json` stops at 1.15.2. For newer versions, change the repository URL under Dashboard → Plugins → Repositories to `https://git.coredev.uk/coredev/jellyfin-hera-tv/raw/branch/manifest/manifest.json`.
+
 <img src="assets/logo.svg" alt="" width="100" align="left">
 
 ### Hera TV
